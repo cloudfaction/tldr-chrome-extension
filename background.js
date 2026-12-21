@@ -5,6 +5,8 @@
 //  3. "tldr" + spatie/Tab + URL in de adresbalk       -> omnibox-keyword
 //  (+ klik op het extensie-icoon = huidige pagina samenvatten)
 
+importScripts("youtube.js"); // youTubeVideoId(), ook gebruikt door summary.js
+
 const summaryUrl = (target) =>
   chrome.runtime.getURL("summary.html") + "?u=" + encodeURIComponent(target);
 
@@ -201,7 +203,200 @@ function extractFromPage() {
   return { title: title.trim(), text, url: location.href };
 }
 
-async function extractFromTab(tabId) {
+// ---------- Transcript van een YouTube-video uit een tab halen ----------
+// Deze functie wordt in de pagina uitgevoerd en moet dus op zichzelf staan.
+// Het ondertitelbestand zelf ophalen (timedtext) geeft een lege body; daarom lezen we
+// het transcriptpaneel op de pagina uit: openen, wachten op de regels, lezen, weer dichtdoen.
+// YouTube wijzigt zijn opmaak zonder aankondiging: alle selectors staan hier bovenaan bij elkaar.
+async function extractYouTubeFromPage() {
+  const SEL = {
+    // Knop "Transcript tonen" bij de beschrijving. Niet op tekst of aria-label zoeken: die is vertaald.
+    openButton: [
+      "ytd-video-description-transcript-section-renderer button",
+      "ytd-video-description-transcript-section-renderer [role=button]"
+    ],
+    // Beschrijving uitklappen, voor het geval de knop pas daarna in de DOM staat
+    expandDescription: [
+      "ytd-watch-metadata ytd-text-inline-expander #expand",
+      "ytd-text-inline-expander #expand",
+      "#description-inline-expander #expand"
+    ],
+    // Elk paneel waarvan target-id "transcript" bevat:
+    // nieuw "PAmodern_transcript_view", oud "engagement-panel-searchable-transcript"
+    panel: 'ytd-engagement-panel-section-list-renderer[target-id*="transcript"]',
+    panelOpen: "ENGAGEMENT_PANEL_VISIBILITY_EXPANDED",
+    // Sluitknop in de kop van het paneel (bewust geen algemene knop: de kop heeft ook een menuknop)
+    closeButton: ["#visibility-button button", "#visibility-button [role=button]"],
+    // Eén regel van het transcript: nieuwe en oude opmaak
+    segment: ["transcript-segment-view-model", "ytd-transcript-segment-renderer"],
+    timestamp: [".ytwTranscriptSegmentViewModelTimestamp", ".segment-timestamp"],
+    // Voorgelezen tijd ("18 seconden"): niet meenemen
+    skip: [".ytwTranscriptSegmentViewModelTimestampA11yLabel"],
+    text: ["span.ytAttributedStringHost", ".segment-text"],
+    // Kanaal en duur: alleen als ze er eenvoudig staan, anders leeg
+    channel: [
+      "ytd-watch-metadata ytd-channel-name a",
+      "ytd-video-owner-renderer ytd-channel-name a",
+      "#owner #channel-name a"
+    ],
+    duration: ".ytp-time-duration",
+    adShowing: ".html5-video-player.ad-showing" // tijdens een advertentie is de duur die van de advertentie
+  };
+  const POLL_MS = 250;
+  const BUTTON_WAIT_MS = 3000;   // knop zoeken (in een achtergrondtab kan YouTube nog bezig zijn)
+  const EXPAND_WAIT_MS = 2000;   // knop zoeken na het uitklappen van de beschrijving
+  const SEGMENT_WAIT_MS = 8000;  // wachten op de regels na het openen
+  const PARAGRAPH_S = 30;        // regels samenvoegen tot alinea's van ongeveer zoveel seconden
+
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const first = (list, root = document) => {
+    for (const s of list) { const el = root.querySelector(s); if (el) return el; }
+    return null;
+  };
+  // Herhaal fn() tot hij iets oplevert of de tijd op is
+  const poll = async (fn, ms) => {
+    for (let waited = 0; ; waited += POLL_MS) {
+      const r = fn();
+      if (r) return r;
+      if (waited >= ms) return null;
+      await wait(POLL_MS);
+    }
+  };
+  const clean = (s) => (s || "").replace(/\s+/g, " ").trim();
+  const panels = () => [...document.querySelectorAll(SEL.panel)];
+  const isOpen = (p) => p.getAttribute("visibility") === SEL.panelOpen;
+  const openPanels = () => panels().filter(isOpen);
+  // Regels eerst in open panelen zoeken, dan in alle transcriptpanelen
+  const findSegments = () => {
+    const segSel = SEL.segment.join(",");
+    for (const group of [openPanels(), panels()]) {
+      for (const p of group) {
+        const segs = p.querySelectorAll(segSel);
+        if (segs.length) return [...segs];
+      }
+    }
+    return [];
+  };
+  const toSeconds = (ts) => {
+    if (!/^\d+(?::\d{1,2}){1,2}$/.test(ts)) return NaN;
+    return ts.split(":").reduce((sum, n) => sum * 60 + Number(n), 0);
+  };
+  const formatTime = (sec) => {
+    const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+    const pad = (n) => String(n).padStart(2, "0");
+    return h ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
+  };
+  // Titel zonder " - YouTube" en zonder meldingenteller als "(10) ".
+  // Eerst document.title: og:title blijft na navigeren binnen YouTube op de vorige video staan.
+  const cleanTitle = (s) => clean(s).replace(/^\(\d+\+?\)\s*/, "").replace(/\s+-\s+YouTube(?: Music)?$/i, "").trim();
+
+  const result = {
+    kind: "youtube",
+    title: cleanTitle(document.title) ||
+      cleanTitle(document.querySelector('meta[property="og:title"]')?.content) || location.href,
+    url: location.href,
+    channel: clean(first(SEL.channel)?.textContent).slice(0, 200),
+    duration: "",
+    text: "",
+    segments: 0,
+    hasTranscript: false
+  };
+  const dur = clean(document.querySelector(SEL.duration)?.textContent);
+  if (!document.querySelector(SEL.adShowing) && /^\d+(?::\d{2}){1,2}$/.test(dur) && dur !== "0:00") result.duration = dur;
+
+  const wasOpen = openPanels().length > 0;
+  let opened = false;
+  try {
+    if (!wasOpen) {
+      let btn = await poll(() => first(SEL.openButton), BUTTON_WAIT_MS);
+      if (!btn) {
+        const expand = first(SEL.expandDescription);
+        if (expand) {
+          expand.click();
+          btn = await poll(() => first(SEL.openButton), EXPAND_WAIT_MS);
+        }
+      }
+      if (!btn) return result; // geen knop: deze video heeft (hier) geen transcript
+      btn.click();
+      opened = true;
+    }
+
+    let segs = (await poll(() => { const s = findSegments(); return s.length ? s : null; }, SEGMENT_WAIT_MS)) || [];
+    // Regels kunnen in delen binnenkomen: wachten tot het aantal niet meer groeit (max. 2 s)
+    for (let prev = -1, n = 0; segs.length && segs.length !== prev && n < 8; n++) {
+      prev = segs.length;
+      await wait(POLL_MS);
+      segs = findSegments();
+    }
+
+    // Tijdcode en tekst per regel
+    const skipSel = SEL.skip.join(","), tsSel = SEL.timestamp.join(",");
+    const items = [];
+    let lastSec = NaN;
+    for (const seg of segs) {
+      const tsEl = first(SEL.timestamp, seg);
+      let sec = toSeconds((tsEl?.textContent || "").replace(/\s+/g, ""));
+      if (isNaN(sec)) sec = lastSec; // geen leesbare tijd: hoort bij de vorige regel
+      // Tekst: de tekstelementen buiten tijdcode en voorgelezen tijd; anders de hele regel zonder die twee
+      let text = [...seg.querySelectorAll(SEL.text.join(","))]
+        .filter((el) => !el.closest(tsSel) && !(skipSel && el.closest(skipSel)))
+        .map((el) => el.textContent).join(" ");
+      if (!clean(text)) {
+        const copy = seg.cloneNode(true);
+        copy.querySelectorAll([tsSel, skipSel].filter(Boolean).join(",")).forEach((el) => el.remove());
+        text = copy.textContent;
+      }
+      text = clean(text);
+      if (!text) continue;
+      items.push({ sec, text });
+      lastSec = sec;
+    }
+
+    // Alinea's van ongeveer PARAGRAPH_S seconden, elk met de tijdcode van zijn eerste regel
+    const paras = [];
+    let cur = null;
+    for (const it of items) {
+      if (!cur || (!isNaN(it.sec) && (isNaN(cur.start) || it.sec - cur.start >= PARAGRAPH_S))) {
+        cur = { start: it.sec, parts: [] };
+        paras.push(cur);
+      }
+      cur.parts.push(it.text);
+    }
+    result.text = paras
+      .map((p) => (isNaN(p.start) ? "" : `[${formatTime(p.start)}] `) + p.parts.join(" "))
+      .join("\n");
+    result.segments = items.length;
+    result.hasTranscript = items.length > 0;
+    return result;
+  } finally {
+    // Paneel weer dicht als het dat was. Geen sluitknop te vinden: open laten, geen fout.
+    if (opened) {
+      for (const p of openPanels()) {
+        try { first(SEL.closeButton, p)?.click(); } catch { /* open laten */ }
+      }
+    }
+  }
+}
+
+// Tekst uit een tab: bij een YouTube-video het transcript, anders de paginatekst.
+// fallbackUrl: voor een net geopende tab waarvan de URL nog niet bekend is.
+async function extractFromTab(tabId, fallbackUrl = "") {
+  let url = "";
+  try { url = (await chrome.tabs.get(tabId)).url || ""; } catch { /* tab dicht: executeScript faalt zo meteen */ }
+  if (!url) url = fallbackUrl;
+  if (youTubeVideoId(url)) {
+    try {
+      const [res] = await chrome.scripting.executeScript({ target: { tabId }, func: extractYouTubeFromPage });
+      if (res?.result?.kind === "youtube") return res.result;
+      throw new Error("geen resultaat uit de tab");
+    } catch (e) {
+      // Niet terugvallen op de paginatekst: dan zou de beschrijving als "de video" worden samengevat
+      return {
+        kind: "youtube", title: "", url, channel: "", duration: "", text: "", segments: 0,
+        hasTranscript: false, error: e?.message || String(e)
+      };
+    }
+  }
   const [res] = await chrome.scripting.executeScript({ target: { tabId }, func: extractFromPage });
   return res?.result;
 }
@@ -224,7 +419,7 @@ async function renderAndExtract(url) {
   const tab = await chrome.tabs.create({ url, active: false });
   try {
     await waitForLoad(tab.id);
-    return await extractFromTab(tab.id);
+    return await extractFromTab(tab.id, url);
   } finally {
     chrome.tabs.remove(tab.id).catch(() => {});
   }

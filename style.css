@@ -137,6 +137,7 @@ button:focus-visible, .button:focus-visible, a:focus-visible, input:focus-visibl
 .app .md h2 { font-size: 1.05rem; margin: 22px 0 8px; }
 .app .md h3, .app .md h4 { font-size: 0.98rem; margin: 18px 0 6px; }
 .app .md strong { font-weight: 600; }
+.app .cut-note { margin: 16px 0 0; color: var(--muted); font-size: 0.85rem; line-height: 1.5; }
 
 /* Gesprek */
 .app .chat-head { display: flex; justify-content: flex-end; }

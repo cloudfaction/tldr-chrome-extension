@@ -12,6 +12,8 @@ When you click the icon, the summary appears as a popup over the page; close it 
 
 Below the summary you can ask questions about the page; the answers use the same provider, key and model.
 
+On a YouTube video the extension summarises the transcript instead of the page text, and timestamps in the summary link to that moment in the video. This only works for videos that have captions.
+
 ## Installation
 
 1. Download this repo (Code → Download ZIP) and unpack it.
