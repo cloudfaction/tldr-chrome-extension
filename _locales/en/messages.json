@@ -1,0 +1,348 @@
+{
+  "extName": {
+    "message": "TLDR – summarize page",
+    "description": "Extension name (manifest)"
+  },
+  "extDescription": {
+    "message": "Type tldr/ followed by a URL (or 'tldr' plus a space in the address bar) to get an AI summary. Works with your own API key (Groq, OpenAI, OpenRouter or Ollama).",
+    "description": "Extension description (manifest)"
+  },
+  "extActionTitle": {
+    "message": "Summarize this page",
+    "description": "Tooltip of the toolbar icon"
+  },
+  "extOmniboxDefault": {
+    "message": "Summarize: %s",
+    "description": "Default omnibox suggestion; %s is what the user typed"
+  },
+  "modalFrameTitle": {
+    "message": "TLDR – summary",
+    "description": "Accessible title of the modal iframe shown over the current page"
+  },
+  "summaryTitleLoading": {
+    "message": "Summarizing…",
+    "description": "Heading while the summary is being prepared"
+  },
+  "summaryDocTitle": {
+    "message": "TLDR: $TITLE$",
+    "description": "Browser tab title of the summary page",
+    "placeholders": {
+      "title": {
+        "content": "$1",
+        "example": "Article title"
+      }
+    }
+  },
+  "summaryStatusFetching": {
+    "message": "Fetching page…",
+    "description": "Status line while the page text is being fetched"
+  },
+  "summaryStatusBackgroundTab": {
+    "message": "Loading page in a background tab (cookie wall or JavaScript)…",
+    "description": "Status line when the page is rendered in a hidden tab"
+  },
+  "summaryStatusSummarizing": {
+    "message": "Summarizing with $MODEL$…",
+    "description": "Status line while the model writes the summary",
+    "placeholders": {
+      "model": {
+        "content": "$1",
+        "example": "llama-3.3-70b-versatile"
+      }
+    }
+  },
+  "summaryCopy": {
+    "message": "Copy summary",
+    "description": "Label and tooltip of the copy button in the header"
+  },
+  "summaryCopied": {
+    "message": "Copied",
+    "description": "Shown briefly after copying; also announced to screen readers"
+  },
+  "summaryRetry": {
+    "message": "Retry",
+    "description": "Label of the retry buttons (header and error box)"
+  },
+  "summaryOpenInTab": {
+    "message": "Open in tab",
+    "description": "Label of the button that opens the summary in a full tab"
+  },
+  "summarySettings": {
+    "message": "Settings",
+    "description": "Label of the settings button; also the link text in the no-API-key message"
+  },
+  "summaryClose": {
+    "message": "Close",
+    "description": "Label of the close button in the modal"
+  },
+  "summaryNoKeyTitle": {
+    "message": "No API key yet",
+    "description": "Heading shown when no API key is configured"
+  },
+  "summaryNoKeyStatus": {
+    "message": "Add your API key in $LINK$ first.",
+    "description": "Status message; $LINK$ is replaced by a link whose text is the Settings label",
+    "placeholders": {
+      "link": {
+        "content": "$1",
+        "example": "Settings"
+      }
+    }
+  },
+  "chatSectionLabel": {
+    "message": "Conversation",
+    "description": "Accessible name of the chat section"
+  },
+  "chatClear": {
+    "message": "Clear conversation",
+    "description": "Button that clears the chat"
+  },
+  "chatPlaceholder": {
+    "message": "Ask a question about this page…",
+    "description": "Placeholder of the question box"
+  },
+  "chatInputLabel": {
+    "message": "Ask a question about this page",
+    "description": "Accessible name of the question box"
+  },
+  "chatSend": {
+    "message": "Send",
+    "description": "Label of the send button"
+  },
+  "chatStop": {
+    "message": "Stop",
+    "description": "Label of the send button while an answer is streaming"
+  },
+  "chatCopyAnswer": {
+    "message": "Copy answer",
+    "description": "Label of the copy button under an answer"
+  },
+  "chatStopped": {
+    "message": "Stopped.",
+    "description": "Note under an answer the user interrupted"
+  },
+  "errorNoUrl": {
+    "message": "No URL found.",
+    "description": "Error when the summary page was opened without a URL"
+  },
+  "errorUnknown": {
+    "message": "Unknown error",
+    "description": "Fallback error message"
+  },
+  "errorCookieWall": {
+    "message": "$HOST$ is showing a cookie or login wall. Open the site once in Chrome, accept the cookies (or sign in), then try again.",
+    "description": "Error when the page text could not be read because of a consent or login wall",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "errorPageHttp": {
+    "message": "Page returned HTTP $STATUS$",
+    "description": "Error when fetching the page failed",
+    "placeholders": {
+      "status": {
+        "content": "$1",
+        "example": "404"
+      }
+    }
+  },
+  "errorInvalidKey": {
+    "message": "Invalid API key (401). Check your settings.",
+    "description": "Error when the API rejects the key"
+  },
+  "errorModelHttp": {
+    "message": "Model returned HTTP $STATUS$: $DETAIL$",
+    "description": "Error when the model API fails; DETAIL is the start of the response body",
+    "placeholders": {
+      "status": {
+        "content": "$1",
+        "example": "500"
+      },
+      "detail": {
+        "content": "$2",
+        "example": "Internal error"
+      }
+    }
+  },
+  "errorNetwork": {
+    "message": "Can't reach the API address. Check your network and settings.",
+    "description": "Error when a request fails at network level"
+  },
+  "errorCopyFailed": {
+    "message": "Copy failed",
+    "description": "Error when copying to the clipboard fails"
+  },
+  "optionsTitle": {
+    "message": "TLDR – settings",
+    "description": "Title and heading of the settings page"
+  },
+  "optionsProvider": {
+    "message": "Provider",
+    "description": "Label of the provider dropdown"
+  },
+  "optionsProviderOllama": {
+    "message": "Ollama (local)",
+    "description": "Provider dropdown entry"
+  },
+  "optionsProviderCustom": {
+    "message": "Other (OpenAI-compatible)",
+    "description": "Provider dropdown entry"
+  },
+  "optionsBaseUrl": {
+    "message": "API address (OpenAI-compatible)",
+    "description": "Label of the API base URL field"
+  },
+  "optionsApiKey": {
+    "message": "API key",
+    "description": "Label of the API key field"
+  },
+  "optionsKeyShow": {
+    "message": "Show",
+    "description": "Button that reveals the API key"
+  },
+  "optionsKeyHide": {
+    "message": "Hide",
+    "description": "Button that hides the API key again"
+  },
+  "optionsKeyStorageLegend": {
+    "message": "Where should the key be stored?",
+    "description": "Legend of the key storage options"
+  },
+  "optionsKeyStorageLocal": {
+    "message": "Locally on this device (kept after restart)",
+    "description": "Radio option"
+  },
+  "optionsKeyStorageSession": {
+    "message": "This session only (cleared when Chrome closes)",
+    "description": "Radio option"
+  },
+  "optionsModel": {
+    "message": "Model",
+    "description": "Label of the model field"
+  },
+  "optionsLoadModels": {
+    "message": "Load models",
+    "description": "Button that fetches the list of available models"
+  },
+  "optionsLanguage": {
+    "message": "Summary language",
+    "description": "Label of the summary language field"
+  },
+  "optionsLanguagePlaceholder": {
+    "message": "English",
+    "description": "Example language name in the summary language field"
+  },
+  "optionsLength": {
+    "message": "Length",
+    "description": "Label of the length dropdown"
+  },
+  "optionsLengthShort": {
+    "message": "Short (3 bullets)",
+    "description": "Length option"
+  },
+  "optionsLengthNormal": {
+    "message": "Normal",
+    "description": "Length option"
+  },
+  "optionsLengthLong": {
+    "message": "Detailed",
+    "description": "Length option"
+  },
+  "optionsMaxChars": {
+    "message": "Max. characters of page text sent to the model",
+    "description": "Label of the max characters field"
+  },
+  "optionsSave": {
+    "message": "Save",
+    "description": "Save button"
+  },
+  "optionsTest": {
+    "message": "Test connection",
+    "description": "Button that tests the API connection"
+  },
+  "optionsHelpTitle": {
+    "message": "How to use it",
+    "description": "Heading of the usage help"
+  },
+  "optionsHelp1Before": {
+    "message": "Type ",
+    "description": "Text before the code sample in help item 1 (keep the trailing space)"
+  },
+  "optionsHelp1After": {
+    "message": " in the address bar and press Enter.",
+    "description": "Text after the code sample in help item 1 (keep the leading space)"
+  },
+  "optionsHelp2Before": {
+    "message": "Or type ",
+    "description": "Text before the code sample in help item 2 (keep the trailing space)"
+  },
+  "optionsHelp2After": {
+    "message": ", then a space or Tab, paste the URL and press Enter (always works).",
+    "description": "Text after the code sample in help item 2"
+  },
+  "optionsHelp3": {
+    "message": "Or click the TLDR icon to summarize the page you have open.",
+    "description": "Help item 3"
+  },
+  "optionsSafetyTitle": {
+    "message": "Security",
+    "description": "Heading of the security note"
+  },
+  "optionsSafetyText": {
+    "message": "The key is stored only in this extension's storage in your Chrome profile and is never synced. Websites and other extensions can't read it. The key is only sent in requests to the API address above, along with the text of the page you're summarizing.",
+    "description": "Security note"
+  },
+  "optionsSaved": {
+    "message": "Saved.",
+    "description": "Status after saving"
+  },
+  "optionsLoadingModels": {
+    "message": "Loading models…",
+    "description": "Status while the model list is being fetched"
+  },
+  "optionsModelsFound": {
+    "message": "$COUNT$ models found. Click the model field to choose one.",
+    "description": "Status after the model list was loaded",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "optionsFailed": {
+    "message": "Failed: $REASON$",
+    "description": "Prefix for a failed action in the status line",
+    "placeholders": {
+      "reason": {
+        "content": "$1",
+        "example": "HTTP 401"
+      }
+    }
+  },
+  "optionsTesting": {
+    "message": "Testing…",
+    "description": "Status while the connection is tested"
+  },
+  "optionsTestOk": {
+    "message": "Connection works.",
+    "description": "Status after a successful connection test"
+  },
+  "optionsHttpError": {
+    "message": "HTTP $STATUS$: $DETAIL$",
+    "description": "Technical error for a failed API request",
+    "placeholders": {
+      "status": {
+        "content": "$1",
+        "example": "401"
+      },
+      "detail": {
+        "content": "$2",
+        "example": "Invalid API Key"
+      }
+    }
+  }
+}
