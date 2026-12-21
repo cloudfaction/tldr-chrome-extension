@@ -1,46 +1,48 @@
-# TLDR – Chrome-extensie
+# TLDR – Chrome extension
 
-Typ `tldr/` voor een URL in de adresbalk en krijg een AI-samenvatting van de pagina. Je gebruikt je eigen API-key van Groq, OpenAI, OpenRouter of een lokale Ollama. De key blijft op je eigen computer.
+Type `tldr/` in front of a URL in the address bar and get an AI summary of the page. You use your own API key from Groq, OpenAI, OpenRouter or a local Ollama. The key stays on your own computer.
 
-## Gebruik
+## Usage
 
-- `tldr/https://site.nl/artikel` in de adresbalk, dan Enter
-- of `tldr`, dan spatie of Tab, de URL plakken en Enter
-- of klik op het TLDR-icoon om de pagina samen te vatten die je open hebt
+- `tldr/https://site.com/article` in the address bar, then Enter
+- or `tldr`, then space or Tab, paste the URL and press Enter
+- or click the TLDR icon to summarise the page you have open
 
-Bij een klik op het icoon verschijnt de samenvatting als popup over de pagina; sluiten kan met Escape, het kruisje of een klik naast de popup. Via de adresbalk opent de samenvatting in een eigen tabblad. In beide gevallen verschijnt de tekst terwijl het model schrijft.
+When you click the icon, the summary appears as a popup over the page; close it with Escape, the close button or a click next to the popup. From the address bar, the summary opens in its own tab. In both cases the text appears while the model is writing.
 
-## Installeren
+## Installation
 
-1. Download deze repo (Code → Download ZIP) en pak hem uit.
-2. Ga naar `chrome://extensions` en zet **Ontwikkelaarsmodus** aan.
-3. Klik op **Uitgepakte extensie laden** en kies de map.
-4. Vul in het instellingenscherm je API-key in, haal de modellen op en klik op **Test verbinding**.
+1. Download this repo (Code → Download ZIP) and unpack it.
+2. Go to `chrome://extensions` and turn on **Developer mode**.
+3. Click **Load unpacked** and choose the folder.
+4. Enter your API key on the settings page, fetch the models and click **Test verbinding** (test connection).
 
-## Instellingen
+The interface of the extension is in Dutch.
 
-- Aanbieder: Groq, OpenAI, OpenRouter, Ollama of een ander OpenAI-compatibel adres
-- Model: te kiezen uit de lijst die de aanbieder teruggeeft
-- Taal en lengte van de samenvatting
-- Maximaal aantal tekens dat naar het model gaat
+## Settings
 
-Voor Ollama moet je `OLLAMA_ORIGINS=chrome-extension://*` instellen.
+- Provider: Groq, OpenAI, OpenRouter, Ollama or any other OpenAI-compatible address
+- Model: picked from the list the provider returns
+- Language and length of the summary
+- Maximum number of characters sent to the model
 
-## Privacy en veiligheid
+For Ollama you have to set `OLLAMA_ORIGINS=chrome-extension://*`.
 
-- De API-key staat in `chrome.storage.local` (of alleen in het geheugen als je kiest voor "Alleen deze sessie") en wordt nooit via je Google-account gesynct.
-- Websites en andere extensies kunnen de key niet lezen.
-- De key en de tekst van de pagina gaan alleen naar het API-adres dat je zelf instelt.
-- De key staat onversleuteld in je Chrome-profiel. Gebruik bij voorkeur een aparte key die je makkelijk kunt intrekken.
+## Privacy and security
 
-## Hoe de pagina wordt gelezen
+- The API key is stored in `chrome.storage.local` (or only in memory if you choose "Alleen deze sessie", this session only) and is never synced through your Google account.
+- Websites and other extensions cannot read the key.
+- The key and the text of the page are only sent to the API address you set yourself.
+- The key is stored unencrypted in your Chrome profile. Preferably use a separate key that you can easily revoke.
 
-1. Bij een klik op het icoon: rechtstreeks uit het open tabblad.
-2. Anders: de pagina ophalen met je eigen cookies.
-3. Zit er een cookie- of loginmuur voor, of laadt de inhoud via JavaScript: de pagina kort laden in een tabblad op de achtergrond en daar de tekst uitlezen.
+## How the page is read
 
-Heb je op een site nog nooit cookies geaccepteerd, open die site dan eerst één keer gewoon in Chrome.
+1. On a click on the icon: straight from the open tab.
+2. Otherwise: the page is fetched with your own cookies.
+3. If there is a cookie or login wall in front of it, or the content loads through JavaScript: the page is loaded briefly in a background tab and the text is read there.
+
+If you have never accepted cookies on a site, open that site once in Chrome the normal way first.
 
 ---
 
-Gemaakt door [Cloudfaction](https://cloudfaction.nl).
+Made by [Cloudfaction](https://cloudfaction.nl).
