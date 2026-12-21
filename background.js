@@ -73,13 +73,73 @@ chrome.omnibox.onInputEntered.addListener((text, disposition) => {
   else chrome.tabs.create({ url, active: disposition === "newForegroundTab" });
 });
 
-// Klik op icoon: huidige tab samenvatten in een nieuwe tab ernaast.
+// Klik op icoon: samenvatting als modal over de huidige pagina leggen.
 // De tekst wordt direct uit die open tab gelezen (zoals jij hem ziet, na cookies/login).
-chrome.action.onClicked.addListener((tab) => {
+// Lukt injecteren niet (chrome://, Web Store, PDF-viewer), dan openen we een nieuwe tab ernaast.
+chrome.action.onClicked.addListener(async (tab) => {
   if (!tab.url || !/^https?:/i.test(tab.url)) return;
-  const url = chrome.runtime.getURL("summary.html") + `?tab=${tab.id}&u=` + encodeURIComponent(tab.url);
-  chrome.tabs.create({ url, index: tab.index + 1 });
+  const base = chrome.runtime.getURL("summary.html");
+  // let op: "u" moet de laatste parameter blijven (getTargetUrl() leest alles erna)
+  const iframeUrl = base + `?modal=1&tab=${tab.id}&u=` + encodeURIComponent(tab.url);
+  try {
+    await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: showModal, args: [iframeUrl] });
+  } catch {
+    const url = base + `?tab=${tab.id}&u=` + encodeURIComponent(tab.url);
+    chrome.tabs.create({ url, index: tab.index + 1 });
+  }
 });
+
+// ---------- Modal over de huidige pagina ----------
+// Deze functie wordt in de pagina uitgevoerd en moet dus op zichzelf staan.
+// Tweede klik op het icoon sluit de modal weer.
+function showModal(src) {
+  const HOST_ID = "tldr-modal-host";
+  const bestaand = document.getElementById(HOST_ID);
+  if (bestaand) { bestaand.remove(); return; }
+
+  const host = document.createElement("div");
+  host.id = HOST_ID;
+  host.style.cssText = "all: initial; position: fixed; inset: 0; z-index: 2147483647;";
+  const root = host.attachShadow({ mode: "closed" });
+
+  const style = document.createElement("style");
+  style.textContent =
+    ".backdrop { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;" +
+    " background: rgba(0,0,0,.45); animation: fade .12s ease-out; }" +
+    ".panel { width: min(720px, calc(100vw - 32px)); height: min(80vh, 760px); border-radius: 12px;" +
+    " overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,.35); color-scheme: light dark; }" +
+    "iframe { display: block; width: 100%; height: 100%; border: 0; background: #fff; color-scheme: light dark; }" +
+    "@keyframes fade { from { opacity: 0; } to { opacity: 1; } }" +
+    "@media (prefers-reduced-motion: reduce) { .backdrop { animation: none; } }";
+
+  const backdrop = document.createElement("div");
+  backdrop.className = "backdrop";
+  const panel = document.createElement("div");
+  panel.className = "panel";
+  const iframe = document.createElement("iframe");
+  iframe.src = src;
+  iframe.title = "TLDR – samenvatting";
+  panel.appendChild(iframe);
+  backdrop.appendChild(panel);
+  root.append(style, backdrop);
+
+  function sluit() {
+    host.remove();
+    window.removeEventListener("keydown", onKey, true);
+    window.removeEventListener("message", onMessage);
+    backdrop.removeEventListener("click", onBackdrop);
+  }
+  function onKey(e) { if (e.key === "Escape") sluit(); }
+  function onMessage(e) {
+    if (e.source === iframe.contentWindow && e.data?.type === "tldr-close") sluit();
+  }
+  function onBackdrop(e) { if (e.target === backdrop) sluit(); } // niet klikken op het paneel zelf
+
+  window.addEventListener("keydown", onKey, true);
+  window.addEventListener("message", onMessage);
+  backdrop.addEventListener("click", onBackdrop);
+  document.documentElement.appendChild(host);
+}
 
 // ---------- Tekst uit een echte (gerenderde) tab halen ----------
 // Deze functie wordt in de pagina uitgevoerd en moet dus op zichzelf staan.

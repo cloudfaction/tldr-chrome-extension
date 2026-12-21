@@ -1,5 +1,9 @@
 const $ = (id) => document.getElementById(id);
 let rawSummary = "";
+const isModal = new URLSearchParams(location.search).has("modal");
+
+// Instellingen openen in een eigen tab, niet binnen het iframe
+function openSettings(e) { e.preventDefault(); chrome.runtime.openOptionsPage(); }
 
 // ---------- URL uit de adresbalk halen ----------
 function getTargetUrl() {
@@ -207,7 +211,8 @@ async function run() {
   const s = await loadSettings();
   if (!s.apiKey && !/localhost|127\.0\.0\.1/.test(s.baseUrl)) {
     $("title").textContent = "Nog geen API-key";
-    $("status").innerHTML = 'Stel eerst je key in via <a href="options.html">Instellingen</a>.';
+    $("status").innerHTML = 'Stel eerst je key in via <a id="settings-link" href="options.html">Instellingen</a>.';
+    $("settings-link").addEventListener("click", openSettings);
     return;
   }
 
@@ -235,5 +240,18 @@ $("copy").addEventListener("click", async () => {
   setTimeout(() => ($("copy").textContent = "Kopieer"), 1500);
 });
 $("retry").addEventListener("click", run);
+$("settings").addEventListener("click", openSettings);
+
+// Modal-modus: summary.html staat in een iframe over de pagina
+if (isModal) {
+  document.documentElement.classList.add("modal");
+  const sluit = () => window.parent.postMessage({ type: "tldr-close" }, "*");
+  $("close").hidden = false;
+  $("close").addEventListener("click", sluit);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") sluit(); });
+  // Dezelfde pagina zonder modal=1 in een nieuwe tab ("u" blijft de laatste parameter)
+  $("tab").href = location.href.replace(/([?&])modal=1&/, "$1");
+  $("tab").hidden = false;
+}
 
 run();

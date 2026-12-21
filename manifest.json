@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "TLDR – pagina samenvatten",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Typ tldr/ voor een URL (of 'tldr' + spatie in de adresbalk) en krijg een AI-samenvatting. Werkt met je eigen API-key (Groq, OpenAI, OpenRouter of Ollama).",
   "omnibox": { "keyword": "tldr" },
   "permissions": ["storage", "declarativeNetRequest", "scripting"],

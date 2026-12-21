@@ -8,7 +8,7 @@ Typ `tldr/` voor een URL in de adresbalk en krijg een AI-samenvatting van de pag
 - of `tldr`, dan spatie of Tab, de URL plakken en Enter
 - of klik op het TLDR-icoon om de pagina samen te vatten die je open hebt
 
-De samenvatting opent in een eigen tabblad en verschijnt terwijl het model schrijft.
+Bij een klik op het icoon verschijnt de samenvatting als popup over de pagina; sluiten kan met Escape, het kruisje of een klik naast de popup. Via de adresbalk opent de samenvatting in een eigen tabblad. In beide gevallen verschijnt de tekst terwijl het model schrijft.
 
 ## Installeren
 

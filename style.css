@@ -43,3 +43,22 @@ button.secondary, .button.secondary { background: transparent; color: var(--acce
 #save { margin-top: 24px; }
 .row #test, .row #status { margin-top: 24px; }
 .note { margin-top: 36px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 0.92rem; }
+
+/* Modal-modus: summary.html in een iframe over de pagina */
+.close { display: none; }
+html.modal .close {
+  display: flex; align-items: center; justify-content: center;
+  position: fixed; top: 8px; right: 8px; z-index: 1; margin: 0; padding: 0;
+  min-width: 32px; min-height: 32px; width: 32px; height: 32px;
+  font-size: 1.4rem; line-height: 1; font-weight: 400;
+  background: var(--bg); color: var(--muted); border: 1px solid var(--line); border-radius: 8px;
+}
+html.modal .close:hover { color: var(--fg); background: var(--field); }
+html.modal .close:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+html.modal main { padding: 20px 20px 32px; }
+html.modal h1 { font-size: 1.3rem; padding-right: 36px; }
+html.modal .meta { padding-right: 36px; }
+html.modal .actions { margin-top: 20px; }
+
+/* Het hidden-attribuut wint altijd van display-regels zoals .row en .button */
+[hidden] { display: none !important; }

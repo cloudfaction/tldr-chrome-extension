@@ -6,6 +6,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<button id="close" class="close" type="button" aria-label="Sluiten" hidden>×</button>
 <main>
   <p class="meta"><a id="source" target="_blank" rel="noopener noreferrer"></a></p>
   <h1 id="title">Samenvatten…</h1>
@@ -15,7 +16,8 @@
     <button id="copy" class="secondary">Kopieer</button>
     <button id="retry" class="secondary">Opnieuw</button>
     <a id="open" class="button secondary" target="_blank" rel="noopener noreferrer">Open origineel</a>
-    <a href="options.html" class="button secondary">Instellingen</a>
+    <a id="tab" class="button secondary" target="_blank" rel="noopener" hidden>Open in tab</a>
+    <a id="settings" href="options.html" class="button secondary">Instellingen</a>
   </div>
 </main>
 <script src="settings.js"></script>
