@@ -51,6 +51,34 @@
       }
     }
   },
+  "summaryStatusTranscript": {
+    "message": "Fetching the transcript in a background tab…",
+    "description": "Status line while a YouTube video is opened in a hidden tab to read its transcript"
+  },
+  "summaryHostDuration": {
+    "message": "$HOST$ · $DURATION$",
+    "description": "Header line under the title for a video: host name followed by the video length",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "www.youtube.com"
+      },
+      "duration": {
+        "content": "$2",
+        "example": "12:04"
+      }
+    }
+  },
+  "summaryTranscriptCut": {
+    "message": "Long video: only the transcript up to $TIME$ was summarized. Raise the maximum number of characters in the settings to include more.",
+    "description": "Note under the summary when a long transcript was cut off; TIME is the time code where the summarized part ends",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "42:30"
+      }
+    }
+  },
   "summaryCopy": {
     "message": "Copy summary",
     "description": "Label and tooltip of the copy button in the header"
@@ -174,6 +202,10 @@
   "errorCopyFailed": {
     "message": "Copy failed",
     "description": "Error when copying to the clipboard fails"
+  },
+  "errorNoTranscript": {
+    "message": "This video has no transcript. Without captions, TLDR can't summarize a video.",
+    "description": "Error when no transcript could be read for a YouTube video"
   },
   "optionsTitle": {
     "message": "TLDR – settings",
