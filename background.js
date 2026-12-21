@@ -65,7 +65,7 @@ chrome.runtime.onStartup.addListener(installRules);
 
 // Omnibox: "tldr" + spatie + URL
 chrome.omnibox.setDefaultSuggestion({
-  description: "Vat samen: %s"
+  description: chrome.i18n.getMessage("extOmniboxDefault")
 });
 chrome.omnibox.onInputEntered.addListener((text, disposition) => {
   const url = summaryUrl(text.trim());
@@ -82,7 +82,7 @@ chrome.action.onClicked.addListener(async (tab) => {
   // let op: "u" moet de laatste parameter blijven (getTargetUrl() leest alles erna)
   const iframeUrl = base + `?modal=1&tab=${tab.id}&u=` + encodeURIComponent(tab.url);
   try {
-    await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: showModal, args: [iframeUrl] });
+    await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: showModal, args: [iframeUrl, chrome.i18n.getMessage("modalFrameTitle")] });
   } catch {
     const url = base + `?tab=${tab.id}&u=` + encodeURIComponent(tab.url);
     chrome.tabs.create({ url, index: tab.index + 1 });
@@ -92,10 +92,15 @@ chrome.action.onClicked.addListener(async (tab) => {
 // ---------- Modal over de huidige pagina ----------
 // Deze functie wordt in de pagina uitgevoerd en moet dus op zichzelf staan.
 // Tweede klik op het icoon sluit de modal weer.
-function showModal(src) {
+function showModal(src, frameTitle) {
   const HOST_ID = "tldr-modal-host";
   const bestaand = document.getElementById(HOST_ID);
-  if (bestaand) { bestaand.remove(); return; }
+  if (bestaand) {
+    // Netjes sluiten via de vorige aanroep (scroll en focus terugzetten), anders gewoon weghalen
+    bestaand.dispatchEvent(new Event("tldr-sluit"));
+    bestaand.remove();
+    return;
+  }
 
   const host = document.createElement("div");
   host.id = HOST_ID;
@@ -105,12 +110,17 @@ function showModal(src) {
   const style = document.createElement("style");
   style.textContent =
     ".backdrop { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;" +
-    " background: rgba(0,0,0,.45); animation: fade .12s ease-out; }" +
-    ".panel { width: min(720px, calc(100vw - 32px)); height: min(80vh, 760px); border-radius: 12px;" +
-    " overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,.35); color-scheme: light dark; }" +
-    "iframe { display: block; width: 100%; height: 100%; border: 0; background: #fff; color-scheme: light dark; }" +
+    " background: rgba(15,18,24,.42); animation: fade .14s ease-out; }" +
+    ".panel { width: min(760px, calc(100vw - 32px)); height: min(86vh, 820px); border-radius: 14px;" +
+    " overflow: hidden; background: #fff; color-scheme: light dark;" +
+    " box-shadow: 0 1px 3px rgba(0,0,0,.12), 0 16px 48px rgba(0,0,0,.24);" +
+    " animation: panel-in .16s cubic-bezier(.2,.7,.3,1); }" +
+    "iframe { display: block; width: 100%; height: 100%; border: 0; background: transparent; color-scheme: light dark; }" +
     "@keyframes fade { from { opacity: 0; } to { opacity: 1; } }" +
-    "@media (prefers-reduced-motion: reduce) { .backdrop { animation: none; } }";
+    "@keyframes panel-in { from { opacity: 0; transform: translateY(8px) scale(.985); } to { opacity: 1; transform: none; } }" +
+    "@media (prefers-color-scheme: dark) { .panel { background: #16181d; box-shadow: 0 0 0 1px rgba(255,255,255,.06), 0 16px 48px rgba(0,0,0,.5); } }" +
+    "@media (max-width: 520px) { .panel { width: calc(100vw - 12px); height: calc(100vh - 12px); height: calc(100dvh - 12px); border-radius: 12px; } }" +
+    "@media (prefers-reduced-motion: reduce) { .backdrop, .panel { animation: none; } }";
 
   const backdrop = document.createElement("div");
   backdrop.className = "backdrop";
@@ -118,27 +128,55 @@ function showModal(src) {
   panel.className = "panel";
   const iframe = document.createElement("iframe");
   iframe.src = src;
-  iframe.title = "TLDR – samenvatting";
+  iframe.title = frameTitle;
+  iframe.allow = "clipboard-write";
   panel.appendChild(iframe);
   backdrop.appendChild(panel);
   root.append(style, backdrop);
 
+  // Scroll van de pagina blokkeren; de oude waarde (incl. !important) exact terugzetten
+  const html = document.documentElement;
+  const oudOverflow = html.style.getPropertyValue("overflow");
+  const oudPrioriteit = html.style.getPropertyPriority("overflow");
+  const vorigeFocus = document.activeElement;
+  let gereed = false;
+
   function sluit() {
+    clearTimeout(timer);
     host.remove();
     window.removeEventListener("keydown", onKey, true);
     window.removeEventListener("message", onMessage);
     backdrop.removeEventListener("click", onBackdrop);
+    host.removeEventListener("tldr-sluit", sluit);
+    if (oudOverflow) html.style.setProperty("overflow", oudOverflow, oudPrioriteit);
+    else html.style.removeProperty("overflow");
+    if (vorigeFocus && vorigeFocus.isConnected && typeof vorigeFocus.focus === "function") {
+      try { vorigeFocus.focus({ preventScroll: true }); } catch { /* niets */ }
+    }
   }
   function onKey(e) { if (e.key === "Escape") sluit(); }
   function onMessage(e) {
-    if (e.source === iframe.contentWindow && e.data?.type === "tldr-close") sluit();
+    if (e.source !== iframe.contentWindow) return;
+    if (e.data?.type === "tldr-ready") { gereed = true; clearTimeout(timer); }
+    else if (e.data?.type === "tldr-close") sluit();
   }
   function onBackdrop(e) { if (e.target === backdrop) sluit(); } // niet klikken op het paneel zelf
 
+  // CSP-vangnet: blokkeert de site het iframe (frame-src), dan meldt het zich nooit.
+  // Dan de modal sluiten en de achtergrond een tab laten openen.
+  const timer = setTimeout(() => {
+    if (gereed) return;
+    sluit();
+    try { chrome.runtime.sendMessage({ type: "modalFailed" })?.catch?.(() => {}); } catch { /* geen extensiecontext */ }
+  }, 2500);
+
+  iframe.addEventListener("load", () => iframe.focus(), { once: true });
   window.addEventListener("keydown", onKey, true);
   window.addEventListener("message", onMessage);
   backdrop.addEventListener("click", onBackdrop);
-  document.documentElement.appendChild(host);
+  host.addEventListener("tldr-sluit", sluit);
+  html.style.setProperty("overflow", "hidden", "important");
+  html.appendChild(host);
 }
 
 // ---------- Tekst uit een echte (gerenderde) tab halen ----------
@@ -193,6 +231,18 @@ async function renderAndExtract(url) {
 }
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+  // Modal kon niet laden (de site blokkeert het iframe via CSP): samenvatting in een tab ernaast.
+  // Komt van showModal() in de pagina; de URL nemen we uit sender.tab, nooit uit het bericht.
+  if (msg?.type === "modalFailed") {
+    if (sender.id !== chrome.runtime.id || !sender.tab) return;
+    const tab = sender.tab;
+    if (!tab.url || !/^https?:/i.test(tab.url)) return;
+    // let op: "u" moet de laatste parameter blijven
+    const url = chrome.runtime.getURL("summary.html") + `?tab=${tab.id}&u=` + encodeURIComponent(tab.url);
+    chrome.tabs.create({ url, index: tab.index + 1 });
+    return;
+  }
+
   // Alleen berichten van onze eigen extensiepagina's accepteren
   if (sender.id !== chrome.runtime.id || !sender.url?.startsWith(chrome.runtime.getURL(""))) return;
   const job =

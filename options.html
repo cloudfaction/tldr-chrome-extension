@@ -2,76 +2,77 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<title>TLDR – instellingen</title>
+<title data-i18n="optionsTitle">TLDR – instellingen</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main class="narrow">
-  <h1>TLDR – instellingen</h1>
+  <h1 data-i18n="optionsTitle">TLDR – instellingen</h1>
 
-  <label>Aanbieder
+  <label><span data-i18n="optionsProvider">Aanbieder</span>
     <select id="provider"></select>
   </label>
 
-  <label>API-adres (OpenAI-compatibel)
+  <label><span data-i18n="optionsBaseUrl">API-adres (OpenAI-compatibel)</span>
     <input id="baseUrl" type="url" placeholder="https://api.groq.com/openai/v1">
   </label>
 
-  <label>API-key
+  <label><span data-i18n="optionsApiKey">API-key</span>
     <div class="row">
       <input id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="gsk_...">
-      <button type="button" id="toggleKey" class="secondary">Toon</button>
+      <button type="button" id="toggleKey" class="secondary" data-i18n="optionsKeyShow">Toon</button>
     </div>
   </label>
 
   <fieldset>
-    <legend>Waar bewaar ik de key?</legend>
-    <label class="inline"><input type="radio" name="keyStorage" value="local"> Lokaal op dit apparaat (blijft na herstart)</label>
-    <label class="inline"><input type="radio" name="keyStorage" value="session"> Alleen deze sessie (weg zodra Chrome sluit)</label>
+    <legend data-i18n="optionsKeyStorageLegend">Waar bewaar ik de key?</legend>
+    <label class="inline"><input type="radio" name="keyStorage" value="local"> <span data-i18n="optionsKeyStorageLocal">Lokaal op dit apparaat (blijft na herstart)</span></label>
+    <label class="inline"><input type="radio" name="keyStorage" value="session"> <span data-i18n="optionsKeyStorageSession">Alleen deze sessie (weg zodra Chrome sluit)</span></label>
   </fieldset>
 
-  <label>Model
+  <label><span data-i18n="optionsModel">Model</span>
     <div class="row">
       <input id="model" list="models" placeholder="llama-3.3-70b-versatile">
-      <button type="button" id="loadModels" class="secondary">Modellen ophalen</button>
+      <button type="button" id="loadModels" class="secondary" data-i18n="optionsLoadModels">Modellen ophalen</button>
     </div>
     <datalist id="models"></datalist>
   </label>
 
   <div class="grid2">
-    <label>Taal van de samenvatting
-      <input id="language" placeholder="Nederlands">
+    <label><span data-i18n="optionsLanguage">Taal van de samenvatting</span>
+      <input id="language" placeholder="Nederlands" data-i18n-placeholder="optionsLanguagePlaceholder">
     </label>
-    <label>Lengte
+    <label><span data-i18n="optionsLength">Lengte</span>
       <select id="length">
-        <option value="kort">Kort (3 bullets)</option>
-        <option value="normaal">Normaal</option>
-        <option value="uitgebreid">Uitgebreid</option>
+        <option value="kort" data-i18n="optionsLengthShort">Kort (3 bullets)</option>
+        <option value="normaal" data-i18n="optionsLengthNormal">Normaal</option>
+        <option value="uitgebreid" data-i18n="optionsLengthLong">Uitgebreid</option>
       </select>
     </label>
   </div>
 
-  <label>Max. tekens paginatekst naar het model
+  <label><span data-i18n="optionsMaxChars">Max. tekens paginatekst naar het model</span>
     <input id="maxChars" type="number" min="2000" step="1000">
   </label>
 
   <div class="row">
-    <button id="save">Opslaan</button>
-    <button id="test" class="secondary">Test verbinding</button>
+    <button id="save" data-i18n="optionsSave">Opslaan</button>
+    <button id="test" class="secondary" data-i18n="optionsTest">Test verbinding</button>
     <span id="status"></span>
   </div>
 
   <section class="note">
-    <h2>Hoe gebruik je het?</h2>
+    <h2 data-i18n="optionsHelpTitle">Hoe gebruik je het?</h2>
     <ul>
-      <li>Typ in de adresbalk <code>tldr/https://site.nl/artikel</code> en druk Enter.</li>
-      <li>Of typ <code>tldr</code>, dan spatie of Tab, plak de URL en druk Enter (werkt altijd).</li>
-      <li>Of klik op het TLDR-icoon om de pagina die open staat samen te vatten.</li>
+      <li><span data-i18n="optionsHelp1Before">Typ in de adresbalk </span><code>tldr/https://site.nl/artikel</code><span data-i18n="optionsHelp1After"> en druk Enter.</span></li>
+      <li><span data-i18n="optionsHelp2Before">Of typ </span><code>tldr</code><span data-i18n="optionsHelp2After">, dan spatie of Tab, plak de URL en druk Enter (werkt altijd).</span></li>
+      <li data-i18n="optionsHelp3">Of klik op het TLDR-icoon om de pagina die open staat samen te vatten.</li>
     </ul>
-    <h2>Veiligheid</h2>
-    <p>De key staat alleen in de opslag van deze extensie in je Chrome-profiel en wordt nooit gesynct. Websites en andere extensies kunnen hem niet lezen. De key gaat alleen mee in verzoeken naar het API-adres hierboven, samen met de tekst van de pagina die je laat samenvatten.</p>
+    <h2 data-i18n="optionsSafetyTitle">Veiligheid</h2>
+    <p data-i18n="optionsSafetyText">De key staat alleen in de opslag van deze extensie in je Chrome-profiel en wordt nooit gesynct. Websites en andere extensies kunnen hem niet lezen. De key gaat alleen mee in verzoeken naar het API-adres hierboven, samen met de tekst van de pagina die je laat samenvatten.</p>
   </section>
 </main>
+<script src="i18n.js"></script>
 <script src="settings.js"></script>
 <script src="options.js"></script>
 </body>

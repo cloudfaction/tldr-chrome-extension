@@ -10,14 +10,16 @@ Type `tldr/` in front of a URL in the address bar and get an AI summary of the p
 
 When you click the icon, the summary appears as a popup over the page; close it with Escape, the close button or a click next to the popup. From the address bar, the summary opens in its own tab. In both cases the text appears while the model is writing.
 
+Below the summary you can ask questions about the page; the answers use the same provider, key and model.
+
 ## Installation
 
 1. Download this repo (Code → Download ZIP) and unpack it.
 2. Go to `chrome://extensions` and turn on **Developer mode**.
 3. Click **Load unpacked** and choose the folder.
-4. Enter your API key on the settings page, fetch the models and click **Test verbinding** (test connection).
+4. Enter your API key on the settings page, fetch the models and click **Test connection**.
 
-The interface of the extension is in Dutch.
+The interface follows your browser language: English or Dutch.
 
 ## Settings
 
@@ -30,7 +32,7 @@ For Ollama you have to set `OLLAMA_ORIGINS=chrome-extension://*`.
 
 ## Privacy and security
 
-- The API key is stored in `chrome.storage.local` (or only in memory if you choose "Alleen deze sessie", this session only) and is never synced through your Google account.
+- The API key is stored in `chrome.storage.local` (or only in memory if you choose "This session only") and is never synced through your Google account.
 - Websites and other extensions cannot read the key.
 - The key and the text of the page are only sent to the API address you set yourself.
 - The key is stored unencrypted in your Chrome profile. Preferably use a separate key that you can easily revoke.

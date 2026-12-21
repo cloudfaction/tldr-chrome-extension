@@ -15,7 +15,8 @@ const DEFAULTS = {
   provider: "groq",
   baseUrl: PRESETS.groq.baseUrl,
   model: PRESETS.groq.model,
-  language: "Nederlands",
+  // Standaard de browsertaal; een eerder opgeslagen keuze wint (loadSettings legt die over DEFAULTS heen)
+  language: /^nl\b/i.test(chrome.i18n.getUILanguage()) ? "Nederlands" : "English",
   length: "normaal",
   maxChars: 30000,
   keyStorage: "local" // "local" | "session"

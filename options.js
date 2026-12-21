@@ -12,15 +12,18 @@ function readForm() {
     apiKey: $("apiKey").value.trim(),
     keyStorage: document.querySelector('input[name="keyStorage"]:checked').value,
     model: $("model").value.trim(),
-    language: $("language").value.trim() || "Nederlands",
+    language: $("language").value.trim() || DEFAULTS.language,
     length: $("length").value,
     maxChars: Math.max(2000, parseInt($("maxChars").value, 10) || DEFAULTS.maxChars)
   };
 }
 
+// Namen van aanbieders blijven merknamen; alleen de toevoegingen tussen haakjes worden vertaald
+const PRESET_LABEL_KEYS = { ollama: "optionsProviderOllama", custom: "optionsProviderCustom" };
+
 async function init() {
   for (const [key, p] of Object.entries(PRESETS)) {
-    $("provider").add(new Option(p.label, key));
+    $("provider").add(new Option(PRESET_LABEL_KEYS[key] ? t(PRESET_LABEL_KEYS[key]) : p.label, key));
   }
   const s = await loadSettings();
   $("provider").value = s.provider;
@@ -42,36 +45,36 @@ $("provider").addEventListener("change", () => {
 $("toggleKey").addEventListener("click", () => {
   const show = $("apiKey").type === "password";
   $("apiKey").type = show ? "text" : "password";
-  $("toggleKey").textContent = show ? "Verberg" : "Toon";
+  $("toggleKey").textContent = show ? t("optionsKeyHide") : t("optionsKeyShow");
 });
 
 $("save").addEventListener("click", async () => {
   await saveSettings(readForm());
-  setStatus("Opgeslagen.");
+  setStatus(t("optionsSaved"));
 });
 
 async function fetchModels(s) {
   const headers = s.apiKey ? { Authorization: `Bearer ${s.apiKey}` } : {};
   const res = await fetch(`${s.baseUrl}/models`, { headers });
-  if (!res.ok) throw new Error(`HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  if (!res.ok) throw new Error(t("optionsHttpError", res.status, (await res.text()).slice(0, 200)));
   const data = await res.json();
   return (data.data || []).map((m) => m.id).sort();
 }
 
 $("loadModels").addEventListener("click", async () => {
-  setStatus("Modellen ophalen…");
+  setStatus(t("optionsLoadingModels"));
   try {
     const ids = await fetchModels(readForm());
     $("models").replaceChildren(...ids.map((id) => new Option(id, id)));
-    setStatus(`${ids.length} modellen gevonden. Klik in het modelveld om te kiezen.`);
+    setStatus(t("optionsModelsFound", ids.length));
   } catch (e) {
-    setStatus(`Mislukt: ${e.message}`, false);
+    setStatus(t("optionsFailed", e.message), false);
   }
 });
 
 $("test").addEventListener("click", async () => {
   const s = readForm();
-  setStatus("Testen…");
+  setStatus(t("optionsTesting"));
   try {
     const res = await fetch(`${s.baseUrl}/chat/completions`, {
       method: "POST",
@@ -82,10 +85,10 @@ $("test").addEventListener("click", async () => {
         max_tokens: 5
       })
     });
-    if (!res.ok) throw new Error(`HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`);
-    setStatus("Verbinding werkt.");
+    if (!res.ok) throw new Error(t("optionsHttpError", res.status, (await res.text()).slice(0, 200)));
+    setStatus(t("optionsTestOk"));
   } catch (e) {
-    setStatus(`Mislukt: ${e.message}`, false);
+    setStatus(t("optionsFailed", e.message), false);
   }
 });
 
