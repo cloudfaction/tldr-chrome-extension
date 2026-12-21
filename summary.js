@@ -6,6 +6,7 @@ const isModal = new URLSearchParams(location.search).has("modal");
 if (isModal) window.parent.postMessage({ type: "tldr-ready" }, "*");
 
 let rawSummary = "";
+const BUILD = "1.4.2"; // zelfde waarde als BUILD in background.js
 let page = null;       // opgehaalde pagina, ook nodig voor de chat
 let pageUrl = "";
 let settings = null;
@@ -404,6 +405,24 @@ async function run() {
   src.textContent = (() => { try { return new URL(url).hostname; } catch { return url; } })();
   src.title = url;
   if (href) src.href = href; else src.removeAttribute("href");
+
+  // Draait het achtergrondscript nog een oudere versie dan deze pagina? Dan eerst herladen.
+  let bgBuild = "";
+  try {
+    // Een oud achtergrondscript kent de vraag niet en antwoordt soms nooit: niet langer dan 2 s wachten
+    bgBuild = await Promise.race([ask({ type: "build" }), new Promise((r) => setTimeout(() => r(""), 2000))]);
+  } catch { /* oud achtergrondscript kent de vraag niet */ }
+  if (id !== runId) return;
+  if (bgBuild !== BUILD) { $("skeleton").hidden = true; setStatus(""); 
+    // Het vertaalbestand laadt Chrome ook pas na herladen: ontbreekt de sleutel nog, dan een vaste tekst
+    const msg = t("errorStaleBackground");
+    showError(msg === "errorStaleBackground"
+      ? "TLDR was updated and is reloading itself now. Click the TLDR icon again in a moment."
+      : msg);
+    // Zelf herstellen: de extensie herladen, zodat achtergrondscript en pagina weer dezelfde versie zijn
+    setTimeout(() => { try { chrome.runtime.reload(); } catch { /* dan handmatig herladen */ } }, 2500);
+    return;
+  }
 
   const s = await loadSettings();
   if (id !== runId) return;

@@ -7,6 +7,10 @@
 
 importScripts("youtube.js"); // youTubeVideoId(), ook gebruikt door summary.js
 
+// Zelfde waarde als BUILD in summary.js. De pagina's leest Chrome bij elk openen vers van schijf, dit
+// achtergrondscript pas na herladen van de extensie; summary.js vergelijkt de twee en waarschuwt bij verschil.
+const BUILD = "1.4.2";
+
 const summaryUrl = (target) =>
   chrome.runtime.getURL("summary.html") + "?u=" + encodeURIComponent(target);
 
@@ -224,6 +228,7 @@ async function extractYouTubeFromPage() {
     // Elk paneel waarvan target-id "transcript" bevat:
     // nieuw "PAmodern_transcript_view", oud "engagement-panel-searchable-transcript"
     panel: 'ytd-engagement-panel-section-list-renderer[target-id*="transcript"]',
+    panelAny: "ytd-engagement-panel-section-list-renderer",
     panelOpen: "ENGAGEMENT_PANEL_VISIBILITY_EXPANDED",
     // Sluitknop in de kop van het paneel (bewust geen algemene knop: de kop heeft ook een menuknop)
     closeButton: ["#visibility-button button", "#visibility-button [role=button]"],
@@ -263,19 +268,74 @@ async function extractYouTubeFromPage() {
     }
   };
   const clean = (s) => (s || "").replace(/\s+/g, " ").trim();
-  const panels = () => [...document.querySelectorAll(SEL.panel)];
+  // Het paneel waarin het transcript komt heeft niet altijd een herkenbaar target-id: bij video's met
+  // hoofdstukken opent YouTube het paneel "In deze video" zonder target-id. Daarom zoeken we de regels
+  // overal op de pagina en leiden we het paneel af van de regels zelf.
+  const segSel = SEL.segment.join(",");
   const isOpen = (p) => p.getAttribute("visibility") === SEL.panelOpen;
-  const openPanels = () => panels().filter(isOpen);
-  // Regels eerst in open panelen zoeken, dan in alle transcriptpanelen
+  const panelOf = (el) => el.closest(SEL.panelAny);
+  // Open panelen die transcriptregels bevatten of als transcriptpaneel herkenbaar zijn
+  const openPanels = () => [...document.querySelectorAll(SEL.panelAny)]
+    .filter((p) => isOpen(p) && (p.matches(SEL.panel) || p.querySelector(segSel)));
+  // Regels uit precies één paneel (anders komt de tekst dubbel): bij voorkeur een open paneel, dan het grootste
   const findSegments = () => {
-    const segSel = SEL.segment.join(",");
-    for (const group of [openPanels(), panels()]) {
-      for (const p of group) {
-        const segs = p.querySelectorAll(segSel);
-        if (segs.length) return [...segs];
-      }
+    const groups = new Map();
+    for (const seg of document.querySelectorAll(segSel)) {
+      const key = panelOf(seg) || document.body;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(seg);
     }
-    return [];
+    let best = [], bestOpen = false;
+    for (const [panel, segs] of groups) {
+      const open = panel !== document.body && isOpen(panel);
+      if ((open && !bestOpen) || (open === bestOpen && segs.length > best.length)) { best = segs; bestOpen = open; }
+    }
+    return best;
+  };
+  // Tweede leesmethode, los van YouTube's elementnamen: de zichtbare tekst van een open paneel
+  // regel voor regel lezen en de tijdcodes (regels als "0:13") als scheiding gebruiken.
+  const TS_LINE = /^\d{1,2}:\d{2}(?::\d{2})?$/;
+  const A11Y_LINE = /^\d+ [^\d,]+(?:, \d+ [^\d,]+)*$/; // voorgelezen tijd: "13 seconden", "1 minuut, 5 seconden"
+  const textItems = () => {
+    let best = { items: [], panel: null };
+    for (const panel of document.querySelectorAll(SEL.panelAny)) {
+      if (!isOpen(panel)) continue;
+      const lines = (panel.innerText || "").split("\n").map(clean).filter(Boolean);
+      const items = [];
+      let cur = null;
+      for (let i = 0; i < lines.length; i++) {
+        if (TS_LINE.test(lines[i])) {
+          cur = { sec: lines[i].split(":").reduce((sum, n) => sum * 60 + Number(n), 0), text: "" };
+          items.push(cur);
+          if (A11Y_LINE.test(lines[i + 1] || "") && (lines[i + 1] || "").length < 40) i++;
+        } else if (cur) {
+          cur.text = cur.text ? cur.text + " " + lines[i] : lines[i];
+        }
+      }
+      const filled = items.filter((it) => it.text);
+      // Een hoofdstukkenlijst heeft ook tijdcodes, maar korte titels: gemiddeld minstens 40 tekens per regel eisen
+      const avg = filled.reduce((n, it) => n + it.text.length, 0) / (filled.length || 1);
+      if (filled.length >= 3 && avg >= 40 && filled.length > best.items.length) best = { items: filled, panel };
+    }
+    return best;
+  };
+  // Korte diagnose voor als het misgaat (YouTube wijzigt zijn opmaak geregeld)
+  const diagnose = (extra) => {
+    const open = [...document.querySelectorAll(SEL.panelAny)].filter(isOpen);
+    return Object.assign({
+      vis: document.visibilityState,
+      segsInDoc: document.querySelectorAll(segSel).length,
+      openButtons: document.querySelectorAll(SEL.openButton.join(",")).length,
+      openPanels: open.map((p) => ({
+        id: p.getAttribute("target-id") || "",
+        segs: p.querySelectorAll(segSel).length,
+        chars: (p.innerText || "").length,
+        tsLines: (p.innerText || "").split("\n").filter((l) => TS_LINE.test(l.trim())).length,
+        tags: Object.entries([...p.querySelectorAll("*")].reduce((m, e) => {
+          const t = e.tagName.toLowerCase(); if (t.includes("-")) m[t] = (m[t] || 0) + 1; return m;
+        }, {})).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([t, n]) => t + ":" + n).join(" ")
+      }))
+    }, extra);
   };
   const toSeconds = (ts) => {
     if (!/^\d+(?::\d{1,2}){1,2}$/.test(ts)) return NaN;
@@ -304,8 +364,10 @@ async function extractYouTubeFromPage() {
   const dur = clean(document.querySelector(SEL.duration)?.textContent);
   if (!document.querySelector(SEL.adShowing) && /^\d+(?::\d{2}){1,2}$/.test(dur) && dur !== "0:00") result.duration = dur;
 
-  const wasOpen = openPanels().length > 0;
-  let opened = false;
+  // Alleen "was al open" als er ook al regels in een open paneel staan
+  const wasOpen = findSegments().some((seg) => { const p = panelOf(seg); return p && isOpen(p); }) ||
+    textItems().items.length > 0;
+  let opened = false, via = "segments", readPanel = null, btnFound = null;
   try {
     if (!wasOpen) {
       let btn = await poll(() => first(SEL.openButton), BUTTON_WAIT_MS);
@@ -316,12 +378,14 @@ async function extractYouTubeFromPage() {
           btn = await poll(() => first(SEL.openButton), EXPAND_WAIT_MS);
         }
       }
+      btnFound = !!btn;
       if (!btn) return result; // geen knop: deze video heeft (hier) geen transcript
       btn.click();
       opened = true;
     }
 
-    let segs = (await poll(() => { const s = findSegments(); return s.length ? s : null; }, SEGMENT_WAIT_MS)) || [];
+    await poll(() => (findSegments().length || textItems().items.length) ? true : null, SEGMENT_WAIT_MS);
+    let segs = findSegments();
     // Regels kunnen in delen binnenkomen: wachten tot het aantal niet meer groeit (max. 2 s)
     for (let prev = -1, n = 0; segs.length && segs.length !== prev && n < 8; n++) {
       prev = segs.length;
@@ -353,6 +417,13 @@ async function extractYouTubeFromPage() {
     }
 
     // Alinea's van ongeveer PARAGRAPH_S seconden, elk met de tijdcode van zijn eerste regel
+    let fallbackPanel = null;
+    if (!items.length) {
+      const viaText = textItems();
+      if (viaText.items.length) { items.push(...viaText.items); fallbackPanel = viaText.panel; via = "text"; }
+    }
+    readPanel = fallbackPanel;
+
     const paras = [];
     let cur = null;
     for (const it of items) {
@@ -369,9 +440,16 @@ async function extractYouTubeFromPage() {
     result.hasTranscript = items.length > 0;
     return result;
   } finally {
+    if (!result.hasTranscript) {
+      try { result.debug = diagnose({ wasOpen, opened, btnFound }); } catch { /* diagnose is bijzaak */ }
+    } else {
+      result.via = via;
+    }
     // Paneel weer dicht als het dat was. Geen sluitknop te vinden: open laten, geen fout.
     if (opened) {
-      for (const p of openPanels()) {
+      const toClose = new Set(openPanels());
+      if (readPanel && isOpen(readPanel)) toClose.add(readPanel);
+      for (const p of toClose) {
         try { first(SEL.closeButton, p)?.click(); } catch { /* open laten */ }
       }
     }
@@ -440,6 +518,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 
   // Alleen berichten van onze eigen extensiepagina's accepteren
   if (sender.id !== chrome.runtime.id || !sender.url?.startsWith(chrome.runtime.getURL(""))) return;
+  if (msg.type === "build") { sendResponse({ ok: true, page: BUILD }); return; }
   const job =
     msg.type === "extractTab" ? extractFromTab(msg.tabId) :
     msg.type === "renderAndExtract" ? renderAndExtract(msg.url) : null;
