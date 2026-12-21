@@ -153,6 +153,10 @@
     "message": "Geen URL gevonden.",
     "description": "Error when the summary page was opened without a URL"
   },
+  "errorStaleBackground": {
+    "message": "TLDR is bijgewerkt en herlaadt zichzelf nu. Klik zo meteen opnieuw op het TLDR-icoon.",
+    "description": "Error when the background script is an older build than the summary page (unpacked extension not reloaded)"
+  },
   "errorUnknown": {
     "message": "Onbekende fout",
     "description": "Fallback error message"
