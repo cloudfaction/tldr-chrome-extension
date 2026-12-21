@@ -51,6 +51,34 @@
       }
     }
   },
+  "summaryStatusTranscript": {
+    "message": "Transcript ophalen in een achtergrondtab…",
+    "description": "Status line while a YouTube video is opened in a hidden tab to read its transcript"
+  },
+  "summaryHostDuration": {
+    "message": "$HOST$ · $DURATION$",
+    "description": "Header line under the title for a video: host name followed by the video length",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "www.youtube.com"
+      },
+      "duration": {
+        "content": "$2",
+        "example": "12:04"
+      }
+    }
+  },
+  "summaryTranscriptCut": {
+    "message": "Lange video: alleen het transcript tot $TIME$ is samengevat. Verhoog het maximum aantal tekens in de instellingen voor meer.",
+    "description": "Note under the summary when a long transcript was cut off; TIME is the time code where the summarized part ends",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "42:30"
+      }
+    }
+  },
   "summaryCopy": {
     "message": "Kopieer samenvatting",
     "description": "Label and tooltip of the copy button in the header"
@@ -174,6 +202,10 @@
   "errorCopyFailed": {
     "message": "Kopiëren mislukt",
     "description": "Error when copying to the clipboard fails"
+  },
+  "errorNoTranscript": {
+    "message": "Deze video heeft geen transcript. Zonder ondertiteling kan TLDR een video niet samenvatten.",
+    "description": "Error when no transcript could be read for a YouTube video"
   },
   "optionsTitle": {
     "message": "TLDR – instellingen",
