@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>TLDR – instellingen</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="narrow">
+  <h1>TLDR – instellingen</h1>
+
+  <label>Aanbieder
+    <select id="provider"></select>
+  </label>
+
+  <label>API-adres (OpenAI-compatibel)
+    <input id="baseUrl" type="url" placeholder="https://api.groq.com/openai/v1">
+  </label>
+
+  <label>API-key
+    <div class="row">
+      <input id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="gsk_...">
+      <button type="button" id="toggleKey" class="secondary">Toon</button>
+    </div>
+  </label>
+
+  <fieldset>
+    <legend>Waar bewaar ik de key?</legend>
+    <label class="inline"><input type="radio" name="keyStorage" value="local"> Lokaal op dit apparaat (blijft na herstart)</label>
+    <label class="inline"><input type="radio" name="keyStorage" value="session"> Alleen deze sessie (weg zodra Chrome sluit)</label>
+  </fieldset>
+
+  <label>Model
+    <div class="row">
+      <input id="model" list="models" placeholder="llama-3.3-70b-versatile">
+      <button type="button" id="loadModels" class="secondary">Modellen ophalen</button>
+    </div>
+    <datalist id="models"></datalist>
+  </label>
+
+  <div class="grid2">
+    <label>Taal van de samenvatting
+      <input id="language" placeholder="Nederlands">
+    </label>
+    <label>Lengte
+      <select id="length">
+        <option value="kort">Kort (3 bullets)</option>
+        <option value="normaal">Normaal</option>
+        <option value="uitgebreid">Uitgebreid</option>
+      </select>
+    </label>
+  </div>
+
+  <label>Max. tekens paginatekst naar het model
+    <input id="maxChars" type="number" min="2000" step="1000">
+  </label>
+
+  <div class="row">
+    <button id="save">Opslaan</button>
+    <button id="test" class="secondary">Test verbinding</button>
+    <span id="status"></span>
+  </div>
+
+  <section class="note">
+    <h2>Hoe gebruik je het?</h2>
+    <ul>
+      <li>Typ in de adresbalk <code>tldr/https://site.nl/artikel</code> en druk Enter.</li>
+      <li>Of typ <code>tldr</code>, dan spatie of Tab, plak de URL en druk Enter (werkt altijd).</li>
+      <li>Of klik op het TLDR-icoon om de pagina die open staat samen te vatten.</li>
+    </ul>
+    <h2>Veiligheid</h2>
+    <p>De key staat alleen in de opslag van deze extensie in je Chrome-profiel en wordt nooit gesynct. Websites en andere extensies kunnen hem niet lezen. De key gaat alleen mee in verzoeken naar het API-adres hierboven, samen met de tekst van de pagina die je laat samenvatten.</p>
+  </section>
+</main>
+<script src="settings.js"></script>
+<script src="options.js"></script>
+</body>
+</html>

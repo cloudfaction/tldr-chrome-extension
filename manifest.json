@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "TLDR – pagina samenvatten",
+  "version": "1.1.0",
+  "description": "Typ tldr/ voor een URL (of 'tldr' + spatie in de adresbalk) en krijg een AI-samenvatting. Werkt met je eigen API-key (Groq, OpenAI, OpenRouter of Ollama).",
+  "omnibox": { "keyword": "tldr" },
+  "permissions": ["storage", "declarativeNetRequest", "scripting"],
+  "host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "background.js" },
+  "action": {
+    "default_title": "Vat deze pagina samen",
+    "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png" }
+  },
+  "options_page": "options.html",
+  "web_accessible_resources": [
+    { "resources": ["summary.html"], "matches": ["<all_urls>"] }
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
