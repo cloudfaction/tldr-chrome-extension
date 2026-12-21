@@ -153,6 +153,10 @@
     "message": "No URL found.",
     "description": "Error when the summary page was opened without a URL"
   },
+  "errorStaleBackground": {
+    "message": "TLDR was updated and is reloading itself now. Click the TLDR icon again in a moment.",
+    "description": "Error when the background script is an older build than the summary page (unpacked extension not reloaded)"
+  },
   "errorUnknown": {
     "message": "Unknown error",
     "description": "Fallback error message"
