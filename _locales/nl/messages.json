@@ -1,0 +1,348 @@
+{
+  "extName": {
+    "message": "TLDR – pagina samenvatten",
+    "description": "Extension name (manifest)"
+  },
+  "extDescription": {
+    "message": "Typ tldr/ voor een URL (of 'tldr' + spatie in de adresbalk) en krijg een AI-samenvatting. Werkt met je eigen API-key (Groq, OpenAI, OpenRouter of Ollama).",
+    "description": "Extension description (manifest)"
+  },
+  "extActionTitle": {
+    "message": "Vat deze pagina samen",
+    "description": "Tooltip of the toolbar icon"
+  },
+  "extOmniboxDefault": {
+    "message": "Vat samen: %s",
+    "description": "Default omnibox suggestion; %s is what the user typed"
+  },
+  "modalFrameTitle": {
+    "message": "TLDR – samenvatting",
+    "description": "Accessible title of the modal iframe shown over the current page"
+  },
+  "summaryTitleLoading": {
+    "message": "Samenvatten…",
+    "description": "Heading while the summary is being prepared"
+  },
+  "summaryDocTitle": {
+    "message": "TLDR: $TITLE$",
+    "description": "Browser tab title of the summary page",
+    "placeholders": {
+      "title": {
+        "content": "$1",
+        "example": "Article title"
+      }
+    }
+  },
+  "summaryStatusFetching": {
+    "message": "Pagina ophalen…",
+    "description": "Status line while the page text is being fetched"
+  },
+  "summaryStatusBackgroundTab": {
+    "message": "Pagina laden in een achtergrondtab (cookiemuur of JavaScript)…",
+    "description": "Status line when the page is rendered in a hidden tab"
+  },
+  "summaryStatusSummarizing": {
+    "message": "Samenvatten met $MODEL$…",
+    "description": "Status line while the model writes the summary",
+    "placeholders": {
+      "model": {
+        "content": "$1",
+        "example": "llama-3.3-70b-versatile"
+      }
+    }
+  },
+  "summaryCopy": {
+    "message": "Kopieer samenvatting",
+    "description": "Label and tooltip of the copy button in the header"
+  },
+  "summaryCopied": {
+    "message": "Gekopieerd",
+    "description": "Shown briefly after copying; also announced to screen readers"
+  },
+  "summaryRetry": {
+    "message": "Opnieuw",
+    "description": "Label of the retry buttons (header and error box)"
+  },
+  "summaryOpenInTab": {
+    "message": "Open in tab",
+    "description": "Label of the button that opens the summary in a full tab"
+  },
+  "summarySettings": {
+    "message": "Instellingen",
+    "description": "Label of the settings button; also the link text in the no-API-key message"
+  },
+  "summaryClose": {
+    "message": "Sluiten",
+    "description": "Label of the close button in the modal"
+  },
+  "summaryNoKeyTitle": {
+    "message": "Nog geen API-key",
+    "description": "Heading shown when no API key is configured"
+  },
+  "summaryNoKeyStatus": {
+    "message": "Stel eerst je key in via $LINK$.",
+    "description": "Status message; $LINK$ is replaced by a link whose text is the Settings label",
+    "placeholders": {
+      "link": {
+        "content": "$1",
+        "example": "Settings"
+      }
+    }
+  },
+  "chatSectionLabel": {
+    "message": "Gesprek",
+    "description": "Accessible name of the chat section"
+  },
+  "chatClear": {
+    "message": "Wis gesprek",
+    "description": "Button that clears the chat"
+  },
+  "chatPlaceholder": {
+    "message": "Stel een vraag over deze pagina…",
+    "description": "Placeholder of the question box"
+  },
+  "chatInputLabel": {
+    "message": "Stel een vraag over deze pagina",
+    "description": "Accessible name of the question box"
+  },
+  "chatSend": {
+    "message": "Verstuur",
+    "description": "Label of the send button"
+  },
+  "chatStop": {
+    "message": "Stop",
+    "description": "Label of the send button while an answer is streaming"
+  },
+  "chatCopyAnswer": {
+    "message": "Kopieer antwoord",
+    "description": "Label of the copy button under an answer"
+  },
+  "chatStopped": {
+    "message": "Gestopt.",
+    "description": "Note under an answer the user interrupted"
+  },
+  "errorNoUrl": {
+    "message": "Geen URL gevonden.",
+    "description": "Error when the summary page was opened without a URL"
+  },
+  "errorUnknown": {
+    "message": "Onbekende fout",
+    "description": "Fallback error message"
+  },
+  "errorCookieWall": {
+    "message": "$HOST$ toont nog een cookie- of loginmuur. Open de site één keer gewoon in Chrome, accepteer de cookies (of log in) en probeer het daarna opnieuw.",
+    "description": "Error when the page text could not be read because of a consent or login wall",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "errorPageHttp": {
+    "message": "Pagina gaf HTTP $STATUS$",
+    "description": "Error when fetching the page failed",
+    "placeholders": {
+      "status": {
+        "content": "$1",
+        "example": "404"
+      }
+    }
+  },
+  "errorInvalidKey": {
+    "message": "API-key ongeldig (401). Controleer de instellingen.",
+    "description": "Error when the API rejects the key"
+  },
+  "errorModelHttp": {
+    "message": "Model gaf HTTP $STATUS$: $DETAIL$",
+    "description": "Error when the model API fails; DETAIL is the start of the response body",
+    "placeholders": {
+      "status": {
+        "content": "$1",
+        "example": "500"
+      },
+      "detail": {
+        "content": "$2",
+        "example": "Internal error"
+      }
+    }
+  },
+  "errorNetwork": {
+    "message": "Geen verbinding met het API-adres. Controleer je netwerk en de instellingen.",
+    "description": "Error when a request fails at network level"
+  },
+  "errorCopyFailed": {
+    "message": "Kopiëren mislukt",
+    "description": "Error when copying to the clipboard fails"
+  },
+  "optionsTitle": {
+    "message": "TLDR – instellingen",
+    "description": "Title and heading of the settings page"
+  },
+  "optionsProvider": {
+    "message": "Aanbieder",
+    "description": "Label of the provider dropdown"
+  },
+  "optionsProviderOllama": {
+    "message": "Ollama (lokaal)",
+    "description": "Provider dropdown entry"
+  },
+  "optionsProviderCustom": {
+    "message": "Anders (OpenAI-compatibel)",
+    "description": "Provider dropdown entry"
+  },
+  "optionsBaseUrl": {
+    "message": "API-adres (OpenAI-compatibel)",
+    "description": "Label of the API base URL field"
+  },
+  "optionsApiKey": {
+    "message": "API-key",
+    "description": "Label of the API key field"
+  },
+  "optionsKeyShow": {
+    "message": "Toon",
+    "description": "Button that reveals the API key"
+  },
+  "optionsKeyHide": {
+    "message": "Verberg",
+    "description": "Button that hides the API key again"
+  },
+  "optionsKeyStorageLegend": {
+    "message": "Waar bewaar ik de key?",
+    "description": "Legend of the key storage options"
+  },
+  "optionsKeyStorageLocal": {
+    "message": "Lokaal op dit apparaat (blijft na herstart)",
+    "description": "Radio option"
+  },
+  "optionsKeyStorageSession": {
+    "message": "Alleen deze sessie (weg zodra Chrome sluit)",
+    "description": "Radio option"
+  },
+  "optionsModel": {
+    "message": "Model",
+    "description": "Label of the model field"
+  },
+  "optionsLoadModels": {
+    "message": "Modellen ophalen",
+    "description": "Button that fetches the list of available models"
+  },
+  "optionsLanguage": {
+    "message": "Taal van de samenvatting",
+    "description": "Label of the summary language field"
+  },
+  "optionsLanguagePlaceholder": {
+    "message": "Nederlands",
+    "description": "Example language name in the summary language field"
+  },
+  "optionsLength": {
+    "message": "Lengte",
+    "description": "Label of the length dropdown"
+  },
+  "optionsLengthShort": {
+    "message": "Kort (3 bullets)",
+    "description": "Length option"
+  },
+  "optionsLengthNormal": {
+    "message": "Normaal",
+    "description": "Length option"
+  },
+  "optionsLengthLong": {
+    "message": "Uitgebreid",
+    "description": "Length option"
+  },
+  "optionsMaxChars": {
+    "message": "Max. tekens paginatekst naar het model",
+    "description": "Label of the max characters field"
+  },
+  "optionsSave": {
+    "message": "Opslaan",
+    "description": "Save button"
+  },
+  "optionsTest": {
+    "message": "Test verbinding",
+    "description": "Button that tests the API connection"
+  },
+  "optionsHelpTitle": {
+    "message": "Hoe gebruik je het?",
+    "description": "Heading of the usage help"
+  },
+  "optionsHelp1Before": {
+    "message": "Typ in de adresbalk ",
+    "description": "Text before the code sample in help item 1 (keep the trailing space)"
+  },
+  "optionsHelp1After": {
+    "message": " en druk Enter.",
+    "description": "Text after the code sample in help item 1 (keep the leading space)"
+  },
+  "optionsHelp2Before": {
+    "message": "Of typ ",
+    "description": "Text before the code sample in help item 2 (keep the trailing space)"
+  },
+  "optionsHelp2After": {
+    "message": ", dan spatie of Tab, plak de URL en druk Enter (werkt altijd).",
+    "description": "Text after the code sample in help item 2"
+  },
+  "optionsHelp3": {
+    "message": "Of klik op het TLDR-icoon om de pagina die open staat samen te vatten.",
+    "description": "Help item 3"
+  },
+  "optionsSafetyTitle": {
+    "message": "Veiligheid",
+    "description": "Heading of the security note"
+  },
+  "optionsSafetyText": {
+    "message": "De key staat alleen in de opslag van deze extensie in je Chrome-profiel en wordt nooit gesynct. Websites en andere extensies kunnen hem niet lezen. De key gaat alleen mee in verzoeken naar het API-adres hierboven, samen met de tekst van de pagina die je laat samenvatten.",
+    "description": "Security note"
+  },
+  "optionsSaved": {
+    "message": "Opgeslagen.",
+    "description": "Status after saving"
+  },
+  "optionsLoadingModels": {
+    "message": "Modellen ophalen…",
+    "description": "Status while the model list is being fetched"
+  },
+  "optionsModelsFound": {
+    "message": "$COUNT$ modellen gevonden. Klik in het modelveld om te kiezen.",
+    "description": "Status after the model list was loaded",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "optionsFailed": {
+    "message": "Mislukt: $REASON$",
+    "description": "Prefix for a failed action in the status line",
+    "placeholders": {
+      "reason": {
+        "content": "$1",
+        "example": "HTTP 401"
+      }
+    }
+  },
+  "optionsTesting": {
+    "message": "Testen…",
+    "description": "Status while the connection is tested"
+  },
+  "optionsTestOk": {
+    "message": "Verbinding werkt.",
+    "description": "Status after a successful connection test"
+  },
+  "optionsHttpError": {
+    "message": "HTTP $STATUS$: $DETAIL$",
+    "description": "Technical error for a failed API request",
+    "placeholders": {
+      "status": {
+        "content": "$1",
+        "example": "401"
+      },
+      "detail": {
+        "content": "$2",
+        "example": "Invalid API Key"
+      }
+    }
+  }
+}
